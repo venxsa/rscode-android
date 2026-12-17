@@ -7,11 +7,11 @@ use config::policy::{PolicyValues, policy_configurations};
 use config::registry::Registry;
 use serde_json::Value;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod linux;
 #[cfg(target_os = "macos")]
 mod macos;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub use linux::{WATCHED_PATH, watch_policy_changes};
 #[cfg(target_os = "macos")]
 pub use macos::{WATCHED_PATH, watch_policy_changes};
@@ -26,16 +26,16 @@ pub const BUNDLE_IDENTIFIER: &str = "com.rokartur.rscode";
 /// `createWatcher(productName, policyDefinitions)`'s first update: the value of every policy the registry
 /// defines, read as the type `PolicyConfiguration.toPolicyDefinitionType` gives its setting.
 /// filePolicyService.ts on Linux reads any JSON value under a defined policy name: no bundle id, no type check.
-#[cfg_attr(any(target_os = "linux", target_os = "windows"), allow(unused_variables, reason = "only macOS reads the application's bundle id"))]
+#[cfg_attr(any(target_os = "linux", target_os = "windows", target_os = "android"), allow(unused_variables, reason = "only macOS reads the application's bundle id"))]
 pub fn read_native_policies(registry: &Registry, application: &str) -> PolicyValues {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     let file = linux::read_policy_file(std::path::Path::new(WATCHED_PATH));
     let mut values = PolicyValues::new();
     for (name, settings) in policy_configurations(registry) {
         // The owner's schema decides the type; a reference only stands in when no owner is registered.
         let schema = settings.iter().find(|(_, schema)| schema.get("policy").is_some()).unwrap_or(&settings[0]).1;
         let Some(kind) = definition_type(&schema["type"]) else { continue };
-        #[cfg(target_os = "linux")]
+        #[cfg(any(target_os = "linux", target_os = "android"))]
         let value = file.get(&name).cloned();
         #[cfg(target_os = "macos")]
         let value = macos::read_preference(application, &name, kind);

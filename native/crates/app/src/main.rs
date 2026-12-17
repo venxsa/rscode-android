@@ -217,7 +217,7 @@ fn main() -> anyhow::Result<()> {
     // checkout they are the VS Code tree (VSCODE_SRC, native/vscode_src.rs).
     #[cfg(target_os = "macos")]
     let bundled = std::env::current_exe()?.parent().and_then(|macos| macos.parent()).map(|contents| contents.join("Resources/app"));
-    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "android"))]
     let bundled = std::env::current_exe()?.parent().map(|root| root.join("resources/app"));
     let bundled = bundled.filter(|app| app.join("product.json").is_file());
     // process.ts `cwd()`: cli.rs passes its folder in `VSCODE_CWD`, `open` starts the app in `/`.

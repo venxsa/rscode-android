@@ -12,6 +12,10 @@ mod macos;
 pub use linux::{current_key_event, current_layout_info, current_raw_mapping, xkb_key_code};
 #[cfg(target_os = "macos")]
 pub use macos::{current_key_event, current_layout_info, current_raw_mapping};
+#[cfg(target_os = "android")]
+mod android;
+#[cfg(target_os = "android")]
+pub use android::{current_key_event, current_layout_info, current_raw_mapping};
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]

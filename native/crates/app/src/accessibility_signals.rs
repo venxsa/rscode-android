@@ -380,6 +380,9 @@ impl SoundPlayer {
     }
 
     /// MCI's `mpegvideo` device decodes mp3 through Media Foundation; `setaudio` takes the volume in 0..1000.
+    #[cfg(target_os = "android")]
+    pub fn play(&mut self, _file_name: &'static str, _volume_percent: f64) {}
+
     #[cfg(target_os = "windows")]
     pub fn play(&mut self, file_name: &'static str, volume_percent: f64) {
         let alias = file_name.replace(['.', '-'], "_");

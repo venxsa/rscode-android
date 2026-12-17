@@ -18,6 +18,10 @@ mod macos;
 pub use linux::HotKeys;
 #[cfg(target_os = "macos")]
 pub use macos::HotKeys;
+#[cfg(target_os = "android")]
+mod android;
+#[cfg(target_os = "android")]
+pub use android::HotKeys;
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]

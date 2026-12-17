@@ -1,0 +1,15 @@
+use serde_json::{Value, json};
+
+use super::KeyEvent;
+
+pub fn current_key_event() -> Option<KeyEvent> {
+    None
+}
+
+pub fn current_layout_info() -> Value {
+    Value::Null
+}
+
+pub fn current_raw_mapping() -> Value {
+    json!({})
+}

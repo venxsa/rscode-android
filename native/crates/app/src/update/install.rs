@@ -18,7 +18,7 @@ pub fn running_bundle() -> Option<PathBuf> {
 }
 
 /// The Linux and Windows archive's folder (port/tools/linux/package-linux): the executable beside `resources/app`.
-#[cfg(any(target_os = "linux", target_os = "windows"))]
+#[cfg(any(target_os = "linux", target_os = "windows", target_os = "android"))]
 pub fn running_bundle() -> Option<PathBuf> {
     let folder = std::env::current_exe().ok()?.parent()?.to_path_buf();
     folder.join("resources/app").is_dir().then_some(folder)

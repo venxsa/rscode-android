@@ -27,6 +27,12 @@ pub use linux::set_test_keyboard_window;
 use macos::Native;
 #[cfg(target_os = "macos")]
 pub use macos::{ClipView, Retained, View, place, supported};
+#[cfg(target_os = "android")]
+mod android;
+#[cfg(target_os = "android")]
+use android::Native;
+#[cfg(target_os = "android")]
+pub use android::{ClipView, Retained, View, place, supported};
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]
