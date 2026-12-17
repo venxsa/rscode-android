@@ -26,7 +26,7 @@ impl Browser {
     }
 
     fn up(&mut self) -> bool {
-        if self.path == PathBuf::from(ROOT) {
+        if self.path.as_os_str() == ROOT {
             return false;
         }
         let Some(parent) = self.path.parent() else {
