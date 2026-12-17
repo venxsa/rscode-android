@@ -176,6 +176,9 @@ use exthost::scan::{ScannedExtension, scan_builtin_extensions};
 use exthost::session::SessionPaths;
 use exthost::Runtime;
 use gpui::{App, Bounds, Keystroke, TitlebarOptions, Window, WindowOptions, point, prelude::*, px, size};
+#[cfg(target_os = "android")]
+use gpui_android::application;
+#[cfg(not(target_os = "android"))]
 use gpui_platform::application;
 use serde_json::json;
 use anyhow::Context as _;

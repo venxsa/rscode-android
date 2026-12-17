@@ -3,8 +3,6 @@ on:
   push:
     branches: [android]
     paths: [android/**, native/**, .github/workflows/android.yml]
-  pull_request:
-    paths: [android/**, .github/workflows/android.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,24 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.14.3"
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.100.0"
           targets: aarch64-linux-android
-          components: rustfmt, clippy
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: "0.17.1"
+      - run: port/tools/build/fetch-ghostty-zig-packages
+      - run: |
+          git clone --branch 1.151.0 --depth 1 --filter=blob:none --sparse https://github.com/microsoft/vscode upstream
+          git -C upstream sparse-checkout set src/vs
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: android
+          workspaces: native
+          cache-on-failure: true
       - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"'
       - run: android/build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rscode-android-arm64
-          path: android/app/build/outputs/apk/debug/app-debug.apk
