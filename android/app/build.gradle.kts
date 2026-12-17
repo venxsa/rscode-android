@@ -13,6 +13,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        ndk { abiFilters += System.getenv("ABI") }
     }
     sourceSets["main"].java.srcDir(System.getenv("GPUI_KOTLIN"))
     compileOptions {

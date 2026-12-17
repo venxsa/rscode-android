@@ -47,3 +47,31 @@ macro_rules! android_main {
         }
     };
 }
+
+#[macro_export]
+macro_rules! android_entry {
+    ($main:path) => {
+        #[unsafe(no_mangle)]
+        pub extern "system" fn Java_org_holool_gpui_GpuiNative_start(
+            mut env: $crate::__private::jni::JNIEnv,
+            _: $crate::__private::jni::objects::JClass,
+            activity: $crate::__private::jni::objects::JObject,
+            surface: $crate::__private::jni::objects::JObject,
+            width: i32,
+            height: i32,
+            scale: f32,
+        ) -> u8 {
+            match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                $crate::initialize(&mut env, activity, surface, width, height, scale)?;
+                $main();
+                Ok::<(), Box<dyn std::error::Error>>(())
+            })) {
+                Ok(Ok(())) => 1,
+                other => {
+                    eprintln!("GPUI Android startup failed: {other:?}");
+                    0
+                }
+            }
+        }
+    };
+}

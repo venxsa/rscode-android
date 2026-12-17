@@ -187,9 +187,32 @@ use languages::Languages;
 use theme::load_theme;
 use workbench::Workbench;
 
+#[cfg(target_os = "android")]
+gpui_android::android_entry!(android_start);
+
+#[cfg(target_os = "android")]
+fn android_start() {
+    if let Err(error) = main() {
+        eprintln!("{error:#}");
+    }
+}
+
+#[cfg(target_os = "android")]
+fn run(application: gpui::Application, launch: impl FnOnce(&mut App) + 'static) {
+    gpui_android::run_with(application, launch);
+}
+
+#[cfg(not(target_os = "android"))]
+fn run(application: gpui::Application, launch: impl FnOnce(&mut App) + 'static) {
+    application.run(launch);
+}
+
 fn main() -> anyhow::Result<()> {
     perf::mark("code/didStartMain");
-    let args: Vec<String> = std::env::args().collect();
+    let mut args: Vec<String> = std::env::args().collect();
+    if args.is_empty() {
+        args.push("rscode".to_owned());
+    }
     let cli_start = cli::is_cli_start(std::env::var_os("ELECTRON_RUN_AS_NODE").is_some(), &args);
     if !cli_start {
         // An inherited one would reach the extension host and every program the app starts.
@@ -328,7 +351,7 @@ fn main() -> anyhow::Result<()> {
     let (url_sender, mut urls) = futures::channel::mpsc::unbounded::<Vec<String>>();
     application.on_open_urls(move |opened| drop(url_sender.unbounded_send(opened)));
     let no_cli_paths = positional.is_empty() && parsed.strings("folder-uri").is_empty();
-    application.run(move |cx: &mut App| {
+    run(application, move |cx: &mut App| {
         perf::mark("code/mainAppReady");
         workbench::accessibility::watch_assistive_apps(cx);
         #[cfg(target_os = "linux")]
