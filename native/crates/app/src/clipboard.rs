@@ -125,7 +125,30 @@ mod pasteboard {
 /// Chromium's Linux clipboard (X11 and Ozone): each format is its own MIME type beside the text, here through GPUI's
 /// selection owner. The find text is macOS-only upstream too: clipboardService.ts reads and writes it only
 /// `if (isMacintosh)`.
-#[cfg(all(not(test), any(target_os = "linux", target_os = "android")))]
+#[cfg(target_os = "android")]
+mod pasteboard {
+    use gpui::App;
+
+    pub fn write_data(_format: &str, _data: &[u8], _cx: &App) {}
+
+    pub fn add_data(_format: &str, _data: &[u8], _cx: &App) {}
+
+    pub fn read_data(_format: &str, _cx: &App) -> Option<Vec<u8>> {
+        None
+    }
+
+    pub fn has(_format: &str, _cx: &App) -> bool {
+        false
+    }
+
+    pub fn read_find_text() -> String {
+        String::new()
+    }
+
+    pub fn write_find_text(_text: &str) {}
+}
+
+#[cfg(all(not(test), target_os = "linux"))]
 mod pasteboard {
     use gpui::App;
 

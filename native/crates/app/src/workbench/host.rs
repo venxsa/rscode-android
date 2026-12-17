@@ -532,8 +532,10 @@ fn set_always_on_top(window: &Window, on_top: bool) {
         true => windows.insert(window.window_handle().window_id()),
         false => windows.remove(&window.window_handle().window_id()),
     });
-    let Some(xid) = crate::x11::window_xid(window) else { return };
-    if let Err(error) = crate::x11::set_wm_state(xid, "_NET_WM_STATE_ABOVE", on_top) {
+    #[cfg(target_os = "linux")]
+    if let Some(xid) = crate::x11::window_xid(window)
+        && let Err(error) = crate::x11::set_wm_state(xid, "_NET_WM_STATE_ABOVE", on_top)
+    {
         eprintln!("[window] always on top: {error}");
     }
 }
