@@ -316,6 +316,11 @@ impl FileSystem for Disk {
     /// on Linux the freedesktop.org trash, as GIO's `g_file_trash` that Electron calls there).
     fn delete(&mut self, resource: &Resource, recursive: bool, use_trash: bool) -> Result<()> {
         let target = &path(resource)?;
+        #[cfg(target_os = "android")]
+        if use_trash {
+            return Err(provider_error(UNKNOWN, "trash is unavailable".to_string()));
+        }
+        #[cfg(not(target_os = "android"))]
         if use_trash {
             #[cfg_attr(not(target_os = "macos"), allow(unused_mut, reason = "only macOS sets a delete method"))]
             let mut context = trash::TrashContext::default();
