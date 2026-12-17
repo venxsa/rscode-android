@@ -7,6 +7,8 @@
 
 use std::collections::BTreeMap;
 
+#[cfg(target_os = "android")]
+pub type KeychainError = std::convert::Infallible;
 #[cfg(target_os = "macos")]
 use security_framework::base::Error as KeychainError;
 #[cfg(target_os = "macos")]
@@ -55,6 +57,11 @@ impl MainThreadSecretState {
         let keyring = block_on(oo7::Keyring::new())?;
         block_on(keyring.unlock())?;
         Ok(MainThreadSecretState { secrets: Secrets::Keyring(keyring) })
+    }
+
+    #[cfg(target_os = "android")]
+    pub fn keychain() -> Result<Self, KeychainError> {
+        Ok(Self::in_memory())
     }
 
     #[cfg(target_os = "macos")]
@@ -179,6 +186,12 @@ impl MainThreadSecretState {
             #[cfg(target_os = "windows")]
             Secrets::CredentialManager { service } => windows::delete(service, account),
         }
+    }
+
+    #[cfg(target_os = "android")]
+    fn accounts(&self) -> Result<Vec<String>, KeychainError> {
+        let Secrets::Memory(secrets) = &self.secrets;
+        Ok(secrets.keys().cloned().collect())
     }
 
     /// The account of every secret, for `secretStorageService.keys()`.

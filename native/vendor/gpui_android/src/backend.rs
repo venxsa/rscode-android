@@ -811,6 +811,7 @@ impl State {
             position: pos,
             predicted_position: None,
             force: Some(force.clamp(0., 1.)),
+            timestamp: None,
         }));
         self.host.wake();
     }
@@ -823,6 +824,7 @@ impl State {
                 position: pos,
                 predicted_position: None,
                 force: None,
+                timestamp: None,
             }));
         }
     }

@@ -807,7 +807,7 @@ pub fn is_store_url(url: &str) -> bool {
 /// `getTargetPlatform(platform, arch)`; also the update feed's platform name.
 #[cfg(target_os = "macos")]
 pub const CURRENT_TARGET_PLATFORM: &str = if cfg!(target_arch = "aarch64") { "darwin-arm64" } else { "darwin-x64" };
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 pub const CURRENT_TARGET_PLATFORM: &str = if cfg!(target_arch = "aarch64") { "linux-arm64" } else { "linux-x64" };
 #[cfg(target_os = "windows")]
 pub const CURRENT_TARGET_PLATFORM: &str = if cfg!(target_arch = "aarch64") { "win32-arm64" } else { "win32-x64" };
