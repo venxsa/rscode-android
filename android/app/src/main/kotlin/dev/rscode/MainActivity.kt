@@ -31,6 +31,13 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         val crash = if (log.exists()) log.readText().takeIf { "panicked" in it }?.takeLast(4000) else null
         Os.dup2(FileOutputStream(log).fd, 2)
         super.onCreate(savedInstanceState)
+        val content = findViewById<android.view.View>(android.R.id.content)
+        content.setOnApplyWindowInsetsListener { view, insets ->
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            android.view.WindowInsets.CONSUMED
+        }
+        content.requestApplyInsets()
         if (crash != null) AlertDialog.Builder(this).setTitle("Last crash").setMessage(crash).setPositiveButton("OK", null).show()
         if (!Environment.isExternalStorageManager()) {
             startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")))
