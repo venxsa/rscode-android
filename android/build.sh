@@ -21,7 +21,11 @@ manifest=crates/app/Cargo.toml
 cp $manifest $manifest.orig
 trap 'mv "$root/native/$manifest.orig" "$root/native/$manifest"' EXIT
 sed -i '/^\[\[bin\]\]/,/^path/c\[lib]\nname = "rscode"\ncrate-type = ["cdylib"]\npath = "src/main.rs"' $manifest
-cargo build --release -p app --lib --target $target
+if ! cargo build --release -p app --lib --target $target 2>"$root/build.log"; then
+    grep -E 'ld.lld: error|undefined symbol|cannot find|unable to find|relocation' "$root/build.log" | cut -c1-240 | sort | uniq -c | sort -rn | head -60
+    grep -E '^error' "$root/build.log" | head -5
+    exit 1
+fi
 
 out="$root/android/app/src/main"
 mkdir -p "$out/jniLibs/$ABI" "$out/assets"
