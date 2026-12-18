@@ -17,3 +17,5 @@ echo "== pid"; adb shell pidof dev.rscode
 echo "== screen"; python3 -c "
 import zlib
 d=open('smoke/screen.png','rb').read();print(len(d),'bytes png, distinct 4k-chunks',len({d[i:i+4096] for i in range(0,len(d),4096)}))"
+base64 -w 180 smoke/screen.png | sed 's/^/IMG /'
+echo "IMGEND"
