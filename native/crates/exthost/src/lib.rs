@@ -136,6 +136,10 @@ pub enum Runtime {
 impl Runtime {
     /// The runtime next to the running executable (RSCode.app ships bun in Contents/MacOS), else the one on PATH.
     pub fn executable(self) -> PathBuf {
+        #[cfg(target_os = "android")]
+        if let Some(path) = std::env::var_os("RSCODE_NODE") {
+            return PathBuf::from(path);
+        }
         let name = match self {
             Runtime::Bun => "bun",
             Runtime::Node => "node",

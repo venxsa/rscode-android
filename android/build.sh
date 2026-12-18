@@ -34,13 +34,12 @@ if "$bin/llvm-readelf" -d "$out/jniLibs/$ABI/librscode.so" | grep -q libc++_shar
     cp "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/$target/libc++_shared.so" "$out/jniLibs/$ABI/"
 fi
 
-stage=$(mktemp -d)
-jq -s '.[0] * .[1] + {version: "1.151.0"}' "$root/upstream/product.json" "$root/port/product.json" > "$stage/product.json"
-cp "$root/upstream/package.json" "$stage/"
-cp -r "$root/upstream/extensions" "$stage/"
-(cd "$root/upstream" && find src/vs -type f ! -name '*.ts' -exec cp --parents {} "$stage" \;)
-rm -f "$out/assets/app.zip"
-(cd "$stage" && zip -qr "$out/assets/app.zip" .)
+node="$root/android/node/$ABI"
+python3 "$root/android/fetch-node.py" "$ABI" "$node"
+cp "$node/libnode.so" "$out/jniLibs/$ABI/"
+rm -f "$out/assets/nodelibs.zip"
+(cd "$node/libs" && zip -qr "$out/assets/nodelibs.zip" .)
+test -f "$out/assets/app.zip"
 
 kotlin=$(cargo metadata --format-version 1 | jq -r '.packages[]|select(.name=="gpui_android").manifest_path')
 export GPUI_KOTLIN="$(dirname "$kotlin")/android/src/main/kotlin"

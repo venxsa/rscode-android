@@ -227,7 +227,7 @@ fn main() -> anyhow::Result<()> {
     if args.get(1).is_some_and(|arg| arg == update::install::APPLY_UPDATE) {
         return update::install::apply_update(&args[2..]);
     }
-    let runtime = if args.iter().any(|arg| arg == "--node") { Runtime::Node } else { Runtime::Bun };
+    let runtime = if cfg!(target_os = "android") || args.iter().any(|arg| arg == "--node") { Runtime::Node } else { Runtime::Bun };
     let flag_value = |flag: &str| args.iter().position(|arg| arg == flag).and_then(|i| args.get(i + 1)).cloned();
     let startup_args = &args[if cli_start { 2 } else { 1 }..];
     let user_data = match argv::user_data_dir(startup_args) {

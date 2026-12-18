@@ -7,7 +7,37 @@ on:
 permissions:
   contents: read
 jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libkrb5-dev libxkbfile-dev libsecret-1-dev file
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git clone --branch 1.151.0 --depth 1 https://github.com/microsoft/vscode upstream
+          cd upstream
+          VSCODE_SKIP_NODE_VERSION_CHECK=1 npx -y pnpm@12.26.0 install
+          npx -y pnpm@12.26.0 run compile
+      - run: bun port/tools/build/build-exthost
+      - run: |
+          bun android/app-folder.ts "$RUNNER_TEMP/app"
+          (cd "$RUNNER_TEMP/app" && zip -qr "$GITHUB_WORKSPACE/app.zip" .)
+          ls -la app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-folder
+          path: app.zip
+          compression-level: 0
   apk:
+    needs: app
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -41,6 +71,10 @@ jobs:
         with:
           gradle-version: "8.14.3"
       - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"'
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-folder
+          path: android/app/src/main/assets
       - run: android/build.sh
       - uses: actions/upload-artifact@v4
         with:

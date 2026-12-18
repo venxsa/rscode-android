@@ -16,7 +16,11 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val root = File(filesDir, "resources/app")
-        unpack(root)
+        val libs = File(filesDir, "nodelibs")
+        unpack("app.zip", root)
+        unpack("nodelibs.zip", libs)
+        Os.setenv("RSCODE_NODE", File(applicationInfo.nativeLibraryDir, "libnode.so").path, true)
+        Os.setenv("LD_LIBRARY_PATH", libs.path, true)
         Os.setenv("HOME", filesDir.path, true)
         Os.setenv("TMPDIR", cacheDir.path, true)
         Os.setenv("SHELL", "/system/bin/sh", true)
@@ -32,17 +36,18 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         }
     }
 
-    private fun unpack(root: File) {
-        val stamp = File(filesDir, "stamp")
+    private fun unpack(asset: String, root: File) {
+        val stamp = File(filesDir, "$asset.stamp")
         val version = packageManager.getPackageInfo(packageName, 0).lastUpdateTime.toString()
         if (stamp.exists() && stamp.readText() == version) return
         root.deleteRecursively()
-        ZipInputStream(assets.open("app.zip")).use { zip ->
+        ZipInputStream(assets.open(asset)).use { zip ->
             generateSequence { zip.nextEntry }.filterNot { it.isDirectory }.forEach { entry ->
                 val file = File(root, entry.name)
                 require(file.canonicalPath.startsWith(root.canonicalPath + "/"))
                 file.parentFile?.mkdirs()
                 file.outputStream().use { zip.copyTo(it) }
+                if (entry.name.startsWith("bin/")) file.setExecutable(true)
             }
         }
         stamp.writeText(version)

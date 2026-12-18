@@ -2,3 +2,5 @@ target/
 .gradle/
 build/
 jniLibs/
+node/
+assets/
