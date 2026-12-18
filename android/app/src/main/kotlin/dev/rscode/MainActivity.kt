@@ -50,6 +50,12 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
                 if (entry.name.startsWith("bin/")) file.setExecutable(true)
             }
         }
+        File(root, "links.tsv").takeIf { it.exists() }?.forEachLine { line ->
+            val (path, target) = line.split('\t', limit = 2)
+            val link = File(root, path)
+            link.parentFile?.mkdirs()
+            Os.symlink(target, link.path)
+        }
         stamp.writeText(version)
     }
 }

@@ -20,6 +20,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    androidResources { noCompress += "zip" }
     packaging { jniLibs { useLegacyPackaging = true } }
     kotlinOptions { jvmTarget = "17" }
 }
