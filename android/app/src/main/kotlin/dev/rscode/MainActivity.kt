@@ -21,6 +21,7 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         unpack("nodelibs.zip", libs)
         Os.setenv("RSCODE_NODE", File(applicationInfo.nativeLibraryDir, "libnode.so").path, true)
         Os.setenv("LD_LIBRARY_PATH", libs.path, true)
+        Os.setenv("NODE_OPTIONS", "--require=" + File(root, "native-stub.cjs").path, true)
         Os.setenv("HOME", filesDir.path, true)
         Os.setenv("TMPDIR", cacheDir.path, true)
         Os.setenv("SHELL", "/system/bin/sh", true)
