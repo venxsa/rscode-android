@@ -46,6 +46,9 @@ pub(super) fn send(options: &Request, proxy: Option<&SessionProxy>, proxy_author
 /// curl's command line. The headers come from the config file `headers`: a command line is visible to every user of
 /// the machine, and a header may carry a token.
 fn command(options: &Request, proxy: Option<&SessionProxy>, headers: Option<&Path>) -> Command {
+    #[cfg(target_os = "android")]
+    let mut curl = crate::background_command(std::env::var_os("RSCODE_CURL").unwrap_or_else(|| "curl".into()));
+    #[cfg(not(target_os = "android"))]
     let mut curl = crate::background_command("curl");
     // NSURLSession's timeout is an idle timeout: give up when no byte arrived for that long.
     let idle = options.timeout.as_secs().max(1).to_string();

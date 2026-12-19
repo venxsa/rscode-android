@@ -21,6 +21,10 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         unpack("nodelibs.zip", libs)
         Os.setenv("RSCODE_NODE", File(applicationInfo.nativeLibraryDir, "libnode.so").path, true)
         Os.setenv("LD_LIBRARY_PATH", libs.path, true)
+        Os.setenv("RSCODE_CURL", File(applicationInfo.nativeLibraryDir, "libcurl_exe.so").path, true)
+        Os.setenv("CURL_CA_BUNDLE", File(libs, "cert.pem").path, true)
+        Os.setenv("SSL_CERT_FILE", File(libs, "cert.pem").path, true)
+        defaults()
         Os.setenv("NODE_OPTIONS", "--require=" + File(root, "native-stub.cjs").path, true)
         Os.setenv("HOME", filesDir.path, true)
         Os.setenv("TMPDIR", cacheDir.path, true)
@@ -42,6 +46,31 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         if (!Environment.isExternalStorageManager()) {
             startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")))
         }
+    }
+
+    private fun defaults() {
+        val settings = File(filesDir, ".rscode/User/settings.json")
+        if (settings.exists()) return
+        settings.parentFile?.mkdirs()
+        settings.writeText(
+            """{
+  "window.menuBarVisibility": "compact",
+  "window.commandCenter": false,
+  "workbench.layoutControl.enabled": false,
+  "workbench.activityBar.location": "bottom",
+  "workbench.startupEditor": "none",
+  "workbench.tips.enabled": false,
+  "editor.minimap.enabled": false,
+  "editor.wordWrap": "on",
+  "editor.fontSize": 15,
+  "editor.scrollbar.verticalScrollbarSize": 16,
+  "editor.scrollbar.horizontalScrollbarSize": 16,
+  "breadcrumbs.enabled": false,
+  "explorer.compactFolders": false,
+  "files.autoSave": "afterDelay",
+  "extensions.autoUpdate": false
+}"""
+        )
     }
 
     private fun unpack(asset: String, root: File) {

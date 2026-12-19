@@ -19,10 +19,10 @@ for block in gzip.open(f"{work}/p.gz", "rt", errors="replace").read().split("\n\
     if "Package" in fields:
         index[fields["Package"]] = fields
 
-todo, seen = ["nodejs"], set()
+todo, seen = ["nodejs", "curl", "ca-certificates"], set()
 while todo:
     name = todo.pop()
-    if name in seen or name not in index or name == "ca-certificates":
+    if name in seen or name not in index:
         continue
     seen.add(name)
     for dep in index[name].get("Depends", "").split(","):
@@ -41,6 +41,13 @@ usr = f"{root}/data/data/com.termux/files/usr"
 libs = f"{out}/libs"
 os.makedirs(libs, exist_ok=True)
 shutil.copy(f"{usr}/bin/node", f"{out}/libnode.so")
+shutil.copy(f"{usr}/bin/curl", f"{out}/libcurl_exe.so")
+for cert in (f"{usr}/etc/tls/cert.pem", f"{usr}/etc/ssl/certs/ca-certificates.crt"):
+    if os.path.exists(cert):
+        shutil.copy(os.path.realpath(cert), f"{libs}/cert.pem")
+        break
+else:
+    print("missing: cert.pem")
 
 index_lib = {}
 for dirpath, _, files in os.walk(f"{usr}/lib"):
@@ -49,7 +56,7 @@ for dirpath, _, files in os.walk(f"{usr}/lib"):
     for file in files:
         index_lib.setdefault(file, os.path.join(dirpath, file))
 
-queue, done = [f"{out}/libnode.so"], set()
+queue, done = [f"{out}/libnode.so", f"{out}/libcurl_exe.so"], set()
 while queue:
     elf = queue.pop()
     needed = re.findall(r"\(NEEDED\)\s+Shared library: \[(.+?)\]", subprocess.run(["readelf", "-d", elf], capture_output=True, text=True).stdout)

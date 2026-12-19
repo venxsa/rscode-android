@@ -98,6 +98,9 @@ impl Workbench {
     }
 
     fn close_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if cfg!(target_os = "android") {
+            return;
+        }
         self.shutdown(ShutdownReason::Close, window, cx, |workbench, window, cx| {
             if cx.windows().into_iter().filter(|handle| handle.downcast::<Workbench>().is_some()).count() == 1 {
                 let state = workbench.window_state(window, cx);

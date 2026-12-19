@@ -36,7 +36,7 @@ fi
 
 node="$root/android/node/$ABI"
 python3 "$root/android/fetch-node.py" "$ABI" "$node"
-cp "$node/libnode.so" "$out/jniLibs/$ABI/"
+cp "$node/libnode.so" "$node/libcurl_exe.so" "$out/jniLibs/$ABI/"
 rm -f "$out/assets/nodelibs.zip"
 (cd "$node/libs" && zip -qr "$out/assets/nodelibs.zip" .)
 test -f "$out/assets/app.zip"
