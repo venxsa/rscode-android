@@ -9,16 +9,28 @@ use crate::split_view::{Priority, SashState, SplitView, View};
 /// `--modern-ui-floating-card-margin` and `--modern-ui-floating-card-outer-margin`.
 pub const CARD_MARGIN: f32 = 4.;
 /// The activity bar's 44px card and its outer margin.
+#[cfg(not(target_os = "android"))]
 pub const ACTIVITY_BAR_WIDTH: f32 = 48.;
+#[cfg(target_os = "android")]
+pub const ACTIVITY_BAR_WIDTH: f32 = 56.;
 /// activitybarPart.ts with `window.density.layout: compact`: the 36px items and the 4px lane, without an outer margin.
 pub const COMPACT_ACTIVITY_BAR_WIDTH: f32 = 40.;
 /// sidebarPart.ts and auxiliaryBarPart.ts `minimumWidth`.
+#[cfg(not(target_os = "android"))]
 const SIDE_BAR_MINIMUM_WIDTH: f32 = 170.;
+#[cfg(target_os = "android")]
+const SIDE_BAR_MINIMUM_WIDTH: f32 = 120.;
 /// panelPart.ts `minimumWidth` and `minimumHeight`.
+#[cfg(not(target_os = "android"))]
 const PANEL_MINIMUM_WIDTH: f32 = 300.;
+#[cfg(target_os = "android")]
+const PANEL_MINIMUM_WIDTH: f32 = 160.;
 const PANEL_MINIMUM_HEIGHT: f32 = 77.;
 /// editor.ts `DEFAULT_EDITOR_MIN_DIMENSIONS`.
+#[cfg(not(target_os = "android"))]
 const EDITOR_MINIMUM_WIDTH: f32 = 220.;
+#[cfg(target_os = "android")]
+const EDITOR_MINIMUM_WIDTH: f32 = 120.;
 const EDITOR_MINIMUM_HEIGHT: f32 = 70.;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -148,7 +160,8 @@ impl PartSizes {
     /// at the top or bottom and a quarter of its width on a side.
     pub fn defaults(window_width: f32, window_height: f32, panel: Position) -> Self {
         let panel = if panel.is_horizontal() { window_height / 3. } else { window_width / 4. };
-        PartSizes { side_bar: (window_width / 4.).min(300.), panel, auxiliary_bar: (window_width / 4.).min(300.) }
+        let side = if cfg!(target_os = "android") && window_width < 900. { (window_width * 0.6).max(SIDE_BAR_MINIMUM_WIDTH) } else { (window_width / 4.).min(300.) };
+        PartSizes { side_bar: side, panel, auxiliary_bar: side }
     }
 }
 
