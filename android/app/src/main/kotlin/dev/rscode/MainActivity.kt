@@ -50,15 +50,12 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
 
     private fun defaults() {
         val settings = File(filesDir, ".rscode/User/settings.json")
-        if (File(filesDir, ".rscode/defaults2").exists()) return
+        if (File(filesDir, ".rscode/defaults3").exists()) return
         File(filesDir, ".rscode").mkdirs()
-        File(filesDir, ".rscode/defaults2").writeText("1")
+        File(filesDir, ".rscode/defaults3").writeText("1")
         settings.parentFile?.mkdirs()
         settings.writeText(
             """{
-  "window.menuBarVisibility": "compact",
-  "window.commandCenter": false,
-  "workbench.layoutControl.enabled": false,
   "workbench.tips.enabled": false,
   "editor.minimap.enabled": false,
   "editor.wordWrap": "on",
