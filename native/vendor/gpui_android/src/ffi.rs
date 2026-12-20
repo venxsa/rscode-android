@@ -285,6 +285,35 @@ pub extern "system" fn Java_org_holool_gpui_GpuiNative_key(
     });
 }
 #[unsafe(no_mangle)]
+pub extern "system" fn Java_org_holool_gpui_GpuiNative_keyChar(mut env: JNIEnv, _: JClass, text: JString) {
+    let Ok(text) = env.get_string(&text) else {
+        return;
+    };
+    let text: String = text.into();
+    guarded(|| {
+        with_platform(|p| {
+            let Some(s) = p.state() else { return };
+            for c in text.chars() {
+                let keystroke = Keystroke {
+                    modifiers: Modifiers {
+                        shift: c.is_uppercase(),
+                        ..Default::default()
+                    },
+                    key: c.to_lowercase().collect(),
+                    key_char: Some(c.to_string()),
+                };
+                s.dispatch(PlatformInput::KeyDown(KeyDownEvent {
+                    keystroke: keystroke.clone(),
+                    is_held: false,
+                    prefer_character_input: true,
+                }));
+                s.dispatch(PlatformInput::KeyUp(KeyUpEvent { keystroke }));
+            }
+            p.host_wake();
+        })
+    });
+}
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_org_holool_gpui_GpuiNative_accessibility(
     env: JNIEnv,
     _: JClass,

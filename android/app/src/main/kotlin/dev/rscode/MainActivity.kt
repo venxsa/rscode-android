@@ -29,6 +29,7 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         Os.setenv("CURL_CA_BUNDLE", File(libs, "cert.pem").path, true)
         Os.setenv("SSL_CERT_FILE", File(libs, "cert.pem").path, true)
         defaults()
+        bootstrapRootfs()
         Os.setenv("NODE_OPTIONS", "--require=" + File(root, "native-stub.cjs").path, true)
         Os.setenv("HOME", filesDir.path, true)
         Os.setenv("TMPDIR", cacheDir.path, true)
@@ -52,11 +53,31 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         }
     }
 
+    private fun bootstrapRootfs() {
+        val stamp = File(filesDir, "rootfs/var/lib/rscode-setup")
+        if (stamp.exists()) return
+        Thread {
+            val lib = applicationInfo.nativeLibraryDir
+            val command = listOf("$lib/libproot.so", "--link2symlink", "-0", "-r", File(filesDir, "rootfs").path, "-b", "/dev", "-b", "/proc", "-w", "/root", "/usr/bin/env", "-u", "LD_LIBRARY_PATH", "PATH=/usr/sbin:/usr/bin:/sbin:/bin", "/sbin/apk", "add", "--no-cache", "bash", "git", "openssh-client", "curl", "nano", "less", "ncurses")
+            val builder = ProcessBuilder(command).redirectErrorStream(true)
+            builder.environment()["PROOT_LOADER"] = "$lib/libproot_loader.so"
+            builder.environment()["PROOT_TMP_DIR"] = cacheDir.path
+            builder.environment()["PROOT_NO_SECCOMP"] = "1"
+            val log = File(filesDir, "rootfs-setup.log")
+            builder.redirectOutput(log)
+            val ok = runCatching { builder.start().waitFor() == 0 }.getOrDefault(false)
+            if (ok) {
+                stamp.parentFile?.mkdirs()
+                stamp.writeText("1")
+            }
+        }.start()
+    }
+
     private fun defaults() {
         val settings = File(filesDir, ".rscode/User/settings.json")
-        if (File(filesDir, ".rscode/defaults5").exists()) return
+        if (File(filesDir, ".rscode/defaults6").exists()) return
         File(filesDir, ".rscode").mkdirs()
-        File(filesDir, ".rscode/defaults5").writeText("1")
+        File(filesDir, ".rscode/defaults6").writeText("1")
         settings.parentFile?.mkdirs()
         settings.writeText(
             """{
@@ -77,6 +98,9 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
   "editor.acceptSuggestionOnCommitCharacter": true,
   "editor.parameterHints.enabled": true,
   "editor.inlineSuggest.enabled": true,
+  "git.path": "${applicationInfo.nativeLibraryDir}/libgit_proxy.so",
+  "git.enabled": true,
+  "terminal.integrated.fontSize": 14,
   "editor.lineHeight": 26,
   "editor.glyphMargin": false,
   "editor.folding": false,

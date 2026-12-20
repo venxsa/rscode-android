@@ -37,6 +37,7 @@ fi
 node="$root/android/node/$ABI"
 python3 "$root/android/fetch-node.py" "$ABI" "$node"
 cp "$node/libnode.so" "$node/libcurl_exe.so" "$node/libproot.so" "$node/libproot_loader.so" "$out/jniLibs/$ABI/"
+"$bin/${target}30-clang" -O2 -o "$out/jniLibs/$ABI/libgit_proxy.so" "$root/android/git_proxy.c"
 python3 "$root/android/fetch-rootfs.py" "$ABI" "$out/assets/rootfs.zip"
 rm -f "$out/assets/nodelibs.zip"
 (cd "$node/libs" && zip -qr "$out/assets/nodelibs.zip" .)

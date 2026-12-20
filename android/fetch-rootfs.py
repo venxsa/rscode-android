@@ -20,5 +20,13 @@ with tarfile.open(fileobj=io.BytesIO(data)) as tar, zipfile.ZipFile(out, "w", zi
         elif member.isfile():
             zf.writestr(path, tar.extractfile(member).read())
     zf.writestr("etc/resolv.conf", "nameserver 8.8.8.8\nnameserver 1.1.1.1\n")
+    zf.writestr("etc/profile.d/00-rscode.sh", """if [ ! -f /var/lib/rscode-setup ] && [ -z "$RSCODE_SETUP_TRIED" ]; then
+  export RSCODE_SETUP_TRIED=1
+  echo "RSCode: installing git, bash, ssh, curl, nano (needs network)"
+  if apk add --no-cache bash git openssh-client curl nano less ncurses; then mkdir -p /var/lib && touch /var/lib/rscode-setup; else echo "Setup failed, it will retry on the next terminal"; fi
+fi
+if [ -x /bin/bash ] && [ -z "$BASH_VERSION" ]; then exec /bin/bash -l; fi
+""")
+    zf.writestr("etc/profile.d/10-prompt.sh", "PS1='\\[\\e[32m\\]\\w\\[\\e[0m\\] \\$ '\n")
     zf.writestr("links.tsv", "\n".join(links) + "\n")
 print("rootfs:", name, len(links), "links")

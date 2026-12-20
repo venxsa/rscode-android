@@ -145,7 +145,7 @@ internal class GpuiView(private val host:GpuiActivity):SurfaceView(host),Surface
         val chord=event.isCtrlPressed||event.isAltPressed||event.isMetaPressed
         val ch=if(chord)event.getUnicodeChar(0) else 0
         val name=names[event.keyCode]?:fn?:(if(ch!=0)String(Character.toChars(ch)).lowercase() else null)
-        if(name==null&&event.action==KeyEvent.ACTION_DOWN&&event.unicodeChar!=0&&!event.isCtrlPressed&&!event.isAltPressed&&!event.isMetaPressed){return edit(JSONObject().put("op","commit").put("text",String(Character.toChars(event.unicodeChar))).put("cursor",1))}
+        if(name==null&&event.action==KeyEvent.ACTION_DOWN&&event.unicodeChar!=0&&!event.isCtrlPressed&&!event.isAltPressed&&!event.isMetaPressed){GpuiNative.keyChar(String(Character.toChars(event.unicodeChar)));host.refreshInput();host.wake();return true}
         if(name!=null){GpuiNative.key(event.action==KeyEvent.ACTION_DOWN,name,event.isShiftPressed,event.isCtrlPressed,event.isAltPressed,event.isMetaPressed);host.refreshInput();return true}
         return false
     }
@@ -262,6 +262,7 @@ object GpuiNative {
     @JvmStatic external fun insets(l:Int,t:Int,r:Int,b:Int,il:Int,it:Int,ir:Int,ib:Int)
     @JvmStatic external fun snapshot():String
     @JvmStatic external fun edit(command:String):Boolean
+    @JvmStatic external fun keyChar(text:String)
     @JvmStatic external fun key(down:Boolean,key:String,shift:Boolean,ctrl:Boolean,alt:Boolean,meta:Boolean)
     @JvmStatic external fun back()
     @JvmStatic external fun accessibility():String
