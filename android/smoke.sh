@@ -28,6 +28,13 @@ adb exec-out screencap -p > smoke/search.png
 adb shell input tap 810 2160
 sleep 15
 adb exec-out screencap -p > smoke/term.png
+adb shell input tap 540 1700
+sleep 2
+adb shell input text "echo%sRSCODE_OK"
+sleep 1
+adb shell input keyevent KEYCODE_ENTER
+sleep 4
+adb exec-out screencap -p > smoke/term2.png
 NL=$(adb shell pm path dev.rscode | head -1 | sed 's/package://;s#/base.apk##' | tr -d '\r')/lib/$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "== proot"; adb shell "run-as dev.rscode sh -c 'cd files && PROOT_NO_SECCOMP=1 PROOT_LOADER=$NL/libproot_loader.so LD_LIBRARY_PATH=/data/data/dev.rscode/files/nodelibs $NL/libproot.so -0 -r rootfs /bin/sh -c \"echo PROOT_OK; uname -m; head -2 /etc/os-release\"'" 2>&1 | tail -8
 pid=$(adb shell pidof dev.rscode)
@@ -45,3 +52,5 @@ base64 -w 180 smoke/term.png | sed 's/^/IM3 /'
 echo "IM3END"
 base64 -w 180 smoke/search.png | sed 's/^/IM4 /'
 echo "IM4END"
+base64 -w 180 smoke/term2.png | sed 's/^/IM5 /'
+echo "IM5END"

@@ -110,10 +110,12 @@ internal class GpuiView(private val host:GpuiActivity):SurfaceView(host),Surface
     override fun onCreateInputConnection(out:EditorInfo):InputConnection {
         val config=snapshot.optJSONObject("configuration")?:JSONObject()
         out.inputType=InputType.TYPE_CLASS_TEXT
+        val direct=!config.optBoolean("suggestions")
         if(config.optString("action") in listOf("Enter","Unspecified",""))out.inputType=out.inputType or InputType.TYPE_TEXT_FLAG_MULTI_LINE
         if(config.optBoolean("autocorrect"))out.inputType=out.inputType or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
         if(config.has("suggestions")&&!config.optBoolean("suggestions"))out.inputType=out.inputType or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        out.inputType=out.inputType or when(config.optString("capitalize")){"Words"->InputType.TYPE_TEXT_FLAG_CAP_WORDS;"Sentences"->InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;"Characters"->InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS;else->0}
+        if(direct)out.inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        else out.inputType=out.inputType or when(config.optString("capitalize")){"Words"->InputType.TYPE_TEXT_FLAG_CAP_WORDS;"Sentences"->InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;"Characters"->InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS;else->0}
         out.imeOptions=EditorInfo.IME_FLAG_NO_FULLSCREEN or when(config.optString("action")){"Done"->EditorInfo.IME_ACTION_DONE;"Go"->EditorInfo.IME_ACTION_GO;"Next"->EditorInfo.IME_ACTION_NEXT;"Previous"->EditorInfo.IME_ACTION_PREVIOUS;"Search"->EditorInfo.IME_ACTION_SEARCH;"Send"->EditorInfo.IME_ACTION_SEND;"Enter"->EditorInfo.IME_ACTION_NONE;else->EditorInfo.IME_ACTION_UNSPECIFIED}
         val selection=snapshot.optJSONObject("selection")
         out.initialSelStart=selection?.optInt("start")?:0;out.initialSelEnd=selection?.optInt("end")?:0

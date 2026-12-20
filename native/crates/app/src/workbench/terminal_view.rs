@@ -1757,7 +1757,7 @@ impl Workbench {
         let view = &self.terminal_view;
         let background = self.theme.color("terminal.background").unwrap_or(self.color("panel.background"));
         let border = self.color("terminal.border");
-        let mut panes = div().relative().flex_1().min_w_0().h_full().flex();
+        let mut panes = div().relative().flex_1().min_w_0().min_h_0().w_full().flex();
         if let Some(group) = view.groups.get(view.active_group) {
             for (index, &id) in group.instances.iter().enumerate() {
                 panes = panes.child(self.terminal_pane(id, index > 0, border, cx));
@@ -1775,8 +1775,53 @@ impl Workbench {
             .flex()
             .bg(background)
             .when(tabs_left, |body| body.flex_row_reverse())
-            .child(panes)
+            .child(div().flex_1().min_w_0().h_full().flex().flex_col().child(panes).children(self.terminal_key_row(cx)))
             .when(self.terminal_tabs_shown(), |body| body.child(self.terminal_tabs_list(tabs_left, window.current_view(), cx)))
+    }
+
+    fn terminal_key_row(&self, cx: &mut Context<Self>) -> Option<Div> {
+        if !cfg!(target_os = "android") {
+            return None;
+        }
+        const KEYS: [(&str, &str); 14] = [
+            ("Esc", "\x1b"),
+            ("Tab", "\t"),
+            ("^C", "\x03"),
+            ("^D", "\x04"),
+            ("^L", "\x0c"),
+            ("\u{2191}", "\x1b[A"),
+            ("\u{2193}", "\x1b[B"),
+            ("\u{2190}", "\x1b[D"),
+            ("\u{2192}", "\x1b[C"),
+            ("/", "/"),
+            ("-", "-"),
+            ("|", "|"),
+            ("~", "~"),
+            ("Home", "\x1b[H"),
+        ];
+        let foreground = self.color("terminal.foreground");
+        let hover = self.color("toolbar.hoverBackground");
+        let row = div().flex().flex_row().flex_none().w_full().h(px(44.)).border_t_1().border_color(self.color("panel.border"));
+        Some(row.children(KEYS.iter().enumerate().map(|(index, &(label, bytes))| {
+            div()
+                .id(("terminal-key", index))
+                .flex_1()
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_size(px(13.))
+                .text_color(foreground)
+                .active(|key| key.bg(hover))
+                .child(label)
+                .on_click(cx.listener(move |workbench, _, window, cx| {
+                    let Some(id) = workbench.terminal_view.active_instance_id() else { return };
+                    let Some(instance) = workbench.terminal_view.instance_mut(id) else { return };
+                    instance.input(bytes);
+                    workbench.terminal_view.focus.focus(window);
+                    workbench.sync_terminals_to_host();
+                    cx.notify();
+                }))
+        })))
     }
 
     pub(super) fn terminal_pane(&self, id: u32, border_left: bool, border: gpui::Rgba, cx: &mut Context<Self>) -> impl IntoElement {
