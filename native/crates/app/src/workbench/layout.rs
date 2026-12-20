@@ -30,7 +30,7 @@ const PANEL_MINIMUM_HEIGHT: f32 = 77.;
 #[cfg(not(target_os = "android"))]
 const EDITOR_MINIMUM_WIDTH: f32 = 220.;
 #[cfg(target_os = "android")]
-const EDITOR_MINIMUM_WIDTH: f32 = 120.;
+const EDITOR_MINIMUM_WIDTH: f32 = 40.;
 const EDITOR_MINIMUM_HEIGHT: f32 = 70.;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -160,7 +160,7 @@ impl PartSizes {
     /// at the top or bottom and a quarter of its width on a side.
     pub fn defaults(window_width: f32, window_height: f32, panel: Position) -> Self {
         let panel = if panel.is_horizontal() { window_height / 3. } else { window_width / 4. };
-        let side = if cfg!(target_os = "android") && window_width < 900. { (window_width * 0.6).max(SIDE_BAR_MINIMUM_WIDTH) } else { (window_width / 4.).min(300.) };
+        let side = if cfg!(target_os = "android") && window_width < 900. { window_width } else { (window_width / 4.).min(300.) };
         PartSizes { side_bar: side, panel, auxiliary_bar: side }
     }
 }

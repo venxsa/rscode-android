@@ -22,7 +22,7 @@ use crate::scm::{Group, Provider, Resource, Scm, ScmChange};
 use crate::workbench::host_requests::uri_parts;
 
 /// scm.css: list rows are 22px.
-pub(super) const ROW_HEIGHT: f32 = 22.;
+pub(super) const ROW_HEIGHT: f32 = super::tree_view::TREE_ROW_HEIGHT;
 /// The tree's indent per level (`workbench.tree.indent` 8) plus the twistie (16).
 pub(super) const INDENT: f32 = 8.;
 pub(super) const TWISTIE: f32 = 16.;

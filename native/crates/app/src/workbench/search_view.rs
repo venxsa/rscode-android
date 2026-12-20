@@ -693,13 +693,13 @@ impl Workbench {
             })
             .on_mouse_down(MouseButton::Right, cx.listener(move |workbench, event: &MouseDownEvent, window, cx| workbench.show_search_context_menu(&key, event.position, window, cx)));
         // A uniform list sizes its items to their content; the wrapper takes the list's width.
-        div().w_full().h(px(22.)).px(px(self.pane_row_inset())).flex().child(row).into_any_element()
+        div().w_full().h(px(super::tree_view::TREE_ROW_HEIGHT)).px(px(self.pane_row_inset())).flex().child(row).into_any_element()
     }
 
     /// `FolderMatchRenderer`: the folder's icon, its name and its count badge.
     fn search_folder_row(&self, key: &RowKey, label: &str, files: &[usize], collapsed: bool, focused: bool, selected: bool, foreground: Rgba, cx: &mut Context<Self>) -> Div {
         let count = files.iter().map(|&file| self.search.result.files[file].matches.len()).sum();
-        let label_line = if self.theme.kind.is_high_contrast() { 20. } else { 22. };
+        let label_line = if self.theme.kind.is_high_contrast() { 20. } else { super::tree_view::TREE_ROW_HEIGHT };
         let RowKey::Folder(path) = key else { unreachable!("a folder row has a folder key") };
         let is_root = self.folder.as_ref().is_some_and(|tree| tree.is_root(path));
         let folder = FolderIcon { path, is_root, expanded: !collapsed };
@@ -723,7 +723,7 @@ impl Workbench {
     /// badge.
     fn search_file_row(&self, key: &RowKey, file: usize, focused: bool, selected: bool, foreground: Rgba, cx: &mut Context<Self>) -> Div {
         let file_match = &self.search.result.files[file];
-        let label_line = if self.theme.kind.is_high_contrast() { 20. } else { 22. };
+        let label_line = if self.theme.kind.is_high_contrast() { 20. } else { super::tree_view::TREE_ROW_HEIGHT };
         let icon = self.file_icons.as_ref().and_then(|icons| icons.file_icon(&file_match.path, self.languages.language_of(&file_match.path, ""), self.theme.kind, 13., label_line, foreground));
         let description = match self.search.tree_view {
             true => None,

@@ -213,6 +213,10 @@ fn main() -> anyhow::Result<()> {
     if args.is_empty() {
         args.push("rscode".to_owned());
     }
+    #[cfg(target_os = "android")]
+    if let Ok(extra) = std::env::var("RSCODE_ARGS") {
+        args.extend(extra.split_whitespace().map(str::to_owned));
+    }
     let cli_start = cli::is_cli_start(std::env::var_os("ELECTRON_RUN_AS_NODE").is_some(), &args);
     if !cli_start {
         // An inherited one would reach the extension host and every program the app starts.

@@ -4,7 +4,14 @@ mkdir -p smoke
 adb install -g android/app/build/outputs/apk/debug/app-debug.apk
 adb shell appops set dev.rscode MANAGE_EXTERNAL_STORAGE allow
 adb logcat -c
-adb shell am start -W -n dev.rscode/.MainActivity
+mkdir -p smoke/ws/src
+printf 'def greet(name):\n    return f"hello {name}"\n\n\nprint(greet("rscode"))\n' > smoke/ws/main.py
+printf '# demo\n' > smoke/ws/README.md
+printf 'const a = 1;\nconsole.log(a);\n' > smoke/ws/src/app.js
+adb push smoke/ws /data/local/tmp/ws >/dev/null
+adb shell chmod -R a+rX /data/local/tmp/ws
+adb shell run-as dev.rscode cp -r /data/local/tmp/ws files/ws
+adb shell am start -W -n dev.rscode/.MainActivity --es args "/data/user/0/dev.rscode/files/ws /data/user/0/dev.rscode/files/ws/main.py"
 sleep 150
 adb exec-out screencap -p > smoke/screen.png
 adb shell run-as dev.rscode cat files/stderr.log > smoke/stderr.log

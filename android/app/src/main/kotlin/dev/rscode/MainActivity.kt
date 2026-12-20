@@ -30,6 +30,7 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         Os.setenv("SSL_CERT_FILE", File(libs, "cert.pem").path, true)
         defaults()
         bootstrapRootfs()
+        intent?.getStringExtra("args")?.let { Os.setenv("RSCODE_ARGS", it, true) }
         Os.setenv("NODE_OPTIONS", "--require=" + File(root, "native-stub.cjs").path, true)
         Os.setenv("HOME", filesDir.path, true)
         Os.setenv("TMPDIR", cacheDir.path, true)
