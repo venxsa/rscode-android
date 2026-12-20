@@ -19,8 +19,12 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         val libs = File(filesDir, "nodelibs")
         unpack("app.zip", root)
         unpack("nodelibs.zip", libs)
+        unpack("rootfs.zip", File(filesDir, "rootfs"))
         Os.setenv("RSCODE_NODE", File(applicationInfo.nativeLibraryDir, "libnode.so").path, true)
         Os.setenv("LD_LIBRARY_PATH", libs.path, true)
+        Os.setenv("RSCODE_PROOT", File(applicationInfo.nativeLibraryDir, "libproot.so").path, true)
+        Os.setenv("PROOT_LOADER", File(applicationInfo.nativeLibraryDir, "libproot_loader.so").path, true)
+        Os.setenv("RSCODE_ROOTFS", File(filesDir, "rootfs").path, true)
         Os.setenv("RSCODE_CURL", File(applicationInfo.nativeLibraryDir, "libcurl_exe.so").path, true)
         Os.setenv("CURL_CA_BUNDLE", File(libs, "cert.pem").path, true)
         Os.setenv("SSL_CERT_FILE", File(libs, "cert.pem").path, true)
@@ -50,9 +54,9 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
 
     private fun defaults() {
         val settings = File(filesDir, ".rscode/User/settings.json")
-        if (File(filesDir, ".rscode/defaults3").exists()) return
+        if (File(filesDir, ".rscode/defaults4").exists()) return
         File(filesDir, ".rscode").mkdirs()
-        File(filesDir, ".rscode/defaults3").writeText("1")
+        File(filesDir, ".rscode/defaults4").writeText("1")
         settings.parentFile?.mkdirs()
         settings.writeText(
             """{
@@ -65,7 +69,14 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
   "breadcrumbs.enabled": false,
   "explorer.compactFolders": false,
   "files.autoSave": "afterDelay",
-  "extensions.autoUpdate": false
+  "extensions.autoUpdate": false,
+  "editor.quickSuggestions": {"other": "on", "comments": "off", "strings": "on"},
+  "editor.quickSuggestionsDelay": 10,
+  "editor.suggestOnTriggerCharacters": true,
+  "editor.wordBasedSuggestions": "allDocuments",
+  "editor.acceptSuggestionOnCommitCharacter": true,
+  "editor.parameterHints.enabled": true,
+  "editor.inlineSuggest.enabled": true
 }"""
         )
     }
@@ -81,7 +92,7 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
                 require(file.canonicalPath.startsWith(root.canonicalPath + "/"))
                 file.parentFile?.mkdirs()
                 file.outputStream().use { zip.copyTo(it) }
-                if (entry.name.startsWith("bin/")) file.setExecutable(true)
+                if (entry.name.startsWith("bin/") || asset == "rootfs.zip") file.setExecutable(true)
             }
         }
         File(root, "links.tsv").takeIf { it.exists() }?.forEachLine { line ->
@@ -90,6 +101,7 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
             link.parentFile?.mkdirs()
             Os.symlink(target, link.path)
         }
+        if (asset == "rootfs.zip") listOf("dev", "proc", "sys", "tmp", "root", "storage").forEach { File(root, it).mkdirs() }
         stamp.writeText(version)
     }
 }

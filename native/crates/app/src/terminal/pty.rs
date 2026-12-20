@@ -43,6 +43,8 @@ impl Pty {
     pub fn spawn(executable: &Path, args: &[String], cwd: &Path, env: &HashMap<String, String>, cols: u16, rows: u16, _conpty_inherit_cursor: bool, events: UnboundedSender<PtyEvent>) -> io::Result<Pty> {
         let (master, slave) = open_pty(cols, rows)?;
         let master_fd = master.as_raw_fd();
+        #[cfg(target_os = "android")]
+        let (executable, args, cwd, env) = &proot_launch(executable, args, cwd, env);
         let mut command = Command::new(executable);
         // node-pty unixTerminal.ts sets PWD, so the shell shows the path as given, not the resolved /private/var one.
         command.args(args).env_clear().envs(env).env("PWD", cwd).current_dir(cwd);
@@ -186,6 +188,41 @@ impl Drop for Pty {
     fn drop(&mut self) {
         self.kill(libc::SIGHUP);
     }
+}
+
+/// Android has no usable system shell, so the terminal runs the Alpine rootfs under proot (`RSCODE_PROOT`, `RSCODE_ROOTFS`).
+#[cfg(target_os = "android")]
+fn proot_launch(executable: &Path, args: &[String], cwd: &Path, env: &HashMap<String, String>) -> (std::path::PathBuf, Vec<String>, std::path::PathBuf, HashMap<String, String>) {
+    let (Some(proot), Some(rootfs)) = (std::env::var_os("RSCODE_PROOT"), std::env::var_os("RSCODE_ROOTFS")) else {
+        return (executable.into(), args.to_vec(), cwd.into(), env.clone());
+    };
+    let home = std::env::var("HOME").unwrap_or_default();
+    let mut proot_args: Vec<String> = ["--kill-on-exit", "--link2symlink", "-0", "-r"].map(String::from).into();
+    proot_args.push(rootfs.to_string_lossy().into_owned());
+    let mut binds = vec!["/dev".to_string(), "/proc".to_string(), "/sys".to_string(), "/storage".to_string(), home.clone()];
+    binds.retain(|bind| !bind.is_empty() && Path::new(bind).exists());
+    for bind in &binds {
+        proot_args.extend(["-b".into(), bind.clone()]);
+    }
+    let guest_cwd = if binds.iter().any(|bind| cwd.starts_with(bind)) { cwd.to_string_lossy().into_owned() } else { "/root".into() };
+    proot_args.extend(["-w".into(), guest_cwd]);
+    proot_args.extend(["/usr/bin/env".into(), "-u".into(), "LD_LIBRARY_PATH".into(), "-u".into(), "LD_PRELOAD".into(), "/bin/sh".into()]);
+    if args.iter().any(|arg| arg == "-c") {
+        proot_args.extend(args.iter().cloned());
+    } else {
+        proot_args.push("-l".into());
+    }
+    let mut guest_env: HashMap<String, String> = env.iter().filter(|(key, _)| key.starts_with("TERM") || key.starts_with("COLORTERM") || key.as_str() == "LANG").map(|(key, value)| (key.clone(), value.clone())).collect();
+    guest_env.insert("HOME".into(), "/root".into());
+    guest_env.insert("PATH".into(), "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin".into());
+    guest_env.insert("PROOT_NO_SECCOMP".into(), "1".into());
+    guest_env.insert("PROOT_TMP_DIR".into(), std::env::var("TMPDIR").unwrap_or_else(|_| "/data/local/tmp".into()));
+    for key in ["PROOT_LOADER", "LD_LIBRARY_PATH"] {
+        if let Ok(value) = std::env::var(key) {
+            guest_env.insert(key.into(), value);
+        }
+    }
+    (proot.into(), proot_args, Path::new(&home).to_path_buf(), guest_env)
 }
 
 #[cfg(unix)]

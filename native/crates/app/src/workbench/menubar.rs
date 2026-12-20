@@ -439,6 +439,7 @@ impl Workbench {
 pub fn menubar_visibility(setting: &Value) -> &str {
     match setting.as_str() {
         Some(visibility @ ("classic" | "visible" | "toggle" | "hidden" | "compact")) => visibility,
+        _ if cfg!(target_os = "android") => "compact",
         _ => "classic",
     }
 }

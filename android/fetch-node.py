@@ -19,7 +19,7 @@ for block in gzip.open(f"{work}/p.gz", "rt", errors="replace").read().split("\n\
     if "Package" in fields:
         index[fields["Package"]] = fields
 
-todo, seen = ["nodejs", "curl", "ca-certificates"], set()
+todo, seen = ["nodejs", "curl", "ca-certificates", "proot"], set()
 while todo:
     name = todo.pop()
     if name in seen or name not in index:
@@ -42,6 +42,8 @@ libs = f"{out}/libs"
 os.makedirs(libs, exist_ok=True)
 shutil.copy(f"{usr}/bin/node", f"{out}/libnode.so")
 shutil.copy(f"{usr}/bin/curl", f"{out}/libcurl_exe.so")
+shutil.copy(f"{usr}/bin/proot", f"{out}/libproot.so")
+shutil.copy(f"{usr}/libexec/proot/loader", f"{out}/libproot_loader.so")
 for cert in (f"{usr}/etc/tls/cert.pem", f"{usr}/etc/ssl/certs/ca-certificates.crt"):
     if os.path.exists(cert):
         shutil.copy(os.path.realpath(cert), f"{libs}/cert.pem")
@@ -56,7 +58,7 @@ for dirpath, _, files in os.walk(f"{usr}/lib"):
     for file in files:
         index_lib.setdefault(file, os.path.join(dirpath, file))
 
-queue, done = [f"{out}/libnode.so", f"{out}/libcurl_exe.so"], set()
+queue, done = [f"{out}/libnode.so", f"{out}/libcurl_exe.so", f"{out}/libproot.so"], set()
 while queue:
     elf = queue.pop()
     needed = re.findall(r"\(NEEDED\)\s+Shared library: \[(.+?)\]", subprocess.run(["readelf", "-d", elf], capture_output=True, text=True).stdout)
