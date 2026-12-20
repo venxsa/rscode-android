@@ -1,6 +1,6 @@
 use gpui::{div, prelude::*, px, svg, Context, Div};
 
-use super::Workbench;
+use super::{layout::Part, Workbench};
 
 pub(super) const HEIGHT: f32 = 60.;
 
@@ -18,7 +18,9 @@ impl Workbench {
         if !cfg!(target_os = "android") {
             return None;
         }
-        let foreground = self.color("activityBar.foreground");
+        let idle = self.color("activityBar.inactiveForeground");
+        let selected = self.color("modernActivityBarItem.activeForeground");
+        let side_bar_open = self.is_part_visible(Part::SideBar);
         let bar = div()
             .flex()
             .flex_row()
@@ -29,6 +31,9 @@ impl Workbench {
             .border_t_1()
             .border_color(self.color("panel.border"));
         Some(bar.children(ITEMS.iter().map(|&(icon, label, command)| {
+            let view_item = command.starts_with("workbench.view.");
+            let active = view_item && side_bar_open && self.compact_activity_view(command) == self.side_bar_view;
+            let foreground = if active { selected } else { idle };
             div()
                 .id(command)
                 .flex()
@@ -41,6 +46,7 @@ impl Workbench {
                 .child(svg().external_path(self.codicon_svg(icon)).size(px(24.)).text_color(foreground))
                 .child(div().text_size(px(11.)).child(label))
                 .on_click(cx.listener(move |workbench, _, window, cx| {
+                    let command = if active { "workbench.action.closeSidebar" } else { command };
                     drop(workbench.execute_command(command, Vec::new(), window, cx));
                 }))
         })))

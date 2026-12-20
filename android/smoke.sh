@@ -9,16 +9,13 @@ sleep 150
 adb exec-out screencap -p > smoke/screen.png
 adb shell run-as dev.rscode cat files/stderr.log > smoke/stderr.log
 adb logcat -d > smoke/logcat.log
-adb shell input tap 380 464
-sleep 3
-adb shell input keyevent KEYCODE_ENTER
-sleep 3
-for c in h e l l o %s h e l p %s h e l; do adb shell input text $c; sleep 0.4; done
-sleep 4
+adb shell input tap 90 2160
+sleep 6
 adb exec-out screencap -p > smoke/typed.png
-adb shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_SHIFT_LEFT KEYCODE_GRAVE
-sleep 12
-sleep 8
+adb shell input tap 90 2160
+sleep 4
+adb shell input tap 810 2160
+sleep 15
 adb exec-out screencap -p > smoke/term.png
 NL=$(adb shell pm path dev.rscode | head -1 | sed 's/package://;s#/base.apk##' | tr -d '\r')/lib/$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
 echo "== proot"; adb shell "run-as dev.rscode sh -c 'cd files && PROOT_NO_SECCOMP=1 PROOT_LOADER=$NL/libproot_loader.so LD_LIBRARY_PATH=/data/data/dev.rscode/files/nodelibs $NL/libproot.so -0 -r rootfs /bin/sh -c \"echo PROOT_OK; uname -m; head -2 /etc/os-release\"'" 2>&1 | tail -8

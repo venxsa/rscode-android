@@ -54,9 +54,9 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
 
     private fun defaults() {
         val settings = File(filesDir, ".rscode/User/settings.json")
-        if (File(filesDir, ".rscode/defaults4").exists()) return
+        if (File(filesDir, ".rscode/defaults5").exists()) return
         File(filesDir, ".rscode").mkdirs()
-        File(filesDir, ".rscode/defaults4").writeText("1")
+        File(filesDir, ".rscode/defaults5").writeText("1")
         settings.parentFile?.mkdirs()
         settings.writeText(
             """{
@@ -76,7 +76,18 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
   "editor.wordBasedSuggestions": "allDocuments",
   "editor.acceptSuggestionOnCommitCharacter": true,
   "editor.parameterHints.enabled": true,
-  "editor.inlineSuggest.enabled": true
+  "editor.inlineSuggest.enabled": true,
+  "editor.lineHeight": 26,
+  "editor.glyphMargin": false,
+  "editor.folding": false,
+  "editor.lineDecorationsWidth": 4,
+  "editor.cursorWidth": 3,
+  "editor.padding.top": 8,
+  "editor.smoothScrolling": true,
+  "editor.renderWhitespace": "none",
+  "editor.tabSize": 2,
+  "editor.scrollBeyondLastLine": false,
+  "workbench.editor.showTabs": "multiple"
 }"""
         )
     }
