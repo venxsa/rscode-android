@@ -187,6 +187,12 @@ impl Workbench {
     /// hidden one gives the editor back first, and the focus too when it had an active view; the editor and the panel
     /// never hide together (`setEditorHidden`) unless the secondary side bar is maximized. Showing another part, or
     /// hiding the secondary side bar, leaves its maximized state first; done when that already showed or hid the part.
+    pub(super) fn resize_part(&mut self, part: Part, size: f32) {
+        if let Some(grid) = self.part_grid.grid.as_mut() {
+            grid.resize(part, size);
+        }
+    }
+
     pub(super) fn set_part_hidden(&mut self, part: Part, hidden: bool, cx: &mut Context<Self>) {
         let leaves_maximized = match part {
             Part::AuxiliaryBar => hidden,

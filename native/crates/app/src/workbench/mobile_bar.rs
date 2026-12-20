@@ -49,8 +49,21 @@ impl Workbench {
                 .child(svg().external_path(self.codicon_svg(icon)).size(px(24.)).text_color(foreground))
                 .child(div().text_size(px(11.)).child(label))
                 .on_click(cx.listener(move |workbench, _, window, cx| {
-                    let command = if active && view_item { "workbench.action.closeSidebar" } else { command };
-                    drop(workbench.execute_command(command, Vec::new(), window, cx));
+                    if panel_item {
+                        if workbench.is_part_visible(Part::SideBar) {
+                            workbench.set_part_hidden(Part::SideBar, true, cx);
+                        }
+                        drop(workbench.execute_command(command, Vec::new(), window, cx));
+                    } else if active && view_item {
+                        drop(workbench.execute_command("workbench.action.closeSidebar", Vec::new(), window, cx));
+                    } else {
+                        drop(workbench.execute_command(command, Vec::new(), window, cx));
+                        if view_item {
+                            workbench.set_part_hidden(Part::Panel, true, cx);
+                            workbench.resize_part(Part::SideBar, f32::from(window.viewport_size().width));
+                            cx.notify();
+                        }
+                    }
                 }))
         })))
     }
