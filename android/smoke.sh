@@ -17,11 +17,14 @@ sleep 150
 adb exec-out screencap -p > smoke/screen.png
 adb shell run-as dev.rscode cat files/stderr.log > smoke/stderr.log
 adb logcat -d > smoke/logcat.log
+adb shell input tap 320 1362
+sleep 2
 adb shell input tap 90 2160
 sleep 6
 adb exec-out screencap -p > smoke/typed.png
-adb shell input tap 90 2160
-sleep 4
+adb shell input tap 270 2160
+sleep 6
+adb exec-out screencap -p > smoke/search.png
 adb shell input tap 810 2160
 sleep 15
 adb exec-out screencap -p > smoke/term.png
@@ -40,3 +43,5 @@ base64 -w 180 smoke/typed.png | sed 's/^/IM2 /'
 echo "IM2END"
 base64 -w 180 smoke/term.png | sed 's/^/IM3 /'
 echo "IM3END"
+base64 -w 180 smoke/search.png | sed 's/^/IM4 /'
+echo "IM4END"
