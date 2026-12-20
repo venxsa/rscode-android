@@ -167,6 +167,7 @@ mod part_grid;
 mod part_view;
 mod zen_mode;
 mod activity;
+mod mobile_bar;
 mod editor_progress;
 mod centered_layout;
 pub mod output_actions;
@@ -766,6 +767,7 @@ impl Render for Workbench {
             .children(title_bar)
             .children(self.banner_part(window, cx))
             .child(self.middle_section(viewport, window, cx))
+            .children(self.mobile_nav_bar(cx))
             .children(status_bar);
         let modal_editor = self.modal_group_widget(window, cx);
         let profile_icon_picker = self.profile_icon_picker(window, cx);

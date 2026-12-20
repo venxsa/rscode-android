@@ -140,7 +140,7 @@ impl Workbench {
     /// draws only the default location, so `top` and `bottom` hide it as upstream does from the grid.
     pub(super) fn is_part_visible(&self, part: Part) -> bool {
         if part == Part::ActivityBar {
-            return !self.zen_mode_hides_activity_bar() && self.setting("workbench.activityBar.location").as_str().is_none_or(|location| location == "default");
+            return !cfg!(target_os = "android") && !self.zen_mode_hides_activity_bar() && self.setting("workbench.activityBar.location").as_str().is_none_or(|location| location == "default");
         }
         match &self.part_grid.grid {
             Some(grid) => grid.is_visible(part),
@@ -534,7 +534,7 @@ impl Workbench {
     /// The grid's middle row for a window of `viewport`: every part where the grid puts it, inside its card margins,
     /// and the sashes. A changed `workbench.sideBar.location` moves the parts (`onDidChangeConfiguration`).
     pub(super) fn middle_section(&mut self, viewport: Size<Pixels>, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let status_bar_height = if self.is_status_bar_visible() { self.status_bar_height() } else { 0. };
+        let status_bar_height = if self.is_status_bar_visible() { self.status_bar_height() } else { 0. } + if cfg!(target_os = "android") { super::mobile_bar::HEIGHT } else { 0. };
         let above = TITLE_BAR_HEIGHT + self.banner_height();
         let (width, height) = (f32::from(viewport.width), f32::from(viewport.height) - above - status_bar_height);
         let activity_bar_visible = self.is_part_visible(Part::ActivityBar);
