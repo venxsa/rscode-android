@@ -1817,7 +1817,7 @@ impl Workbench {
                     let Some(id) = workbench.terminal_view.active_instance_id() else { return };
                     let Some(instance) = workbench.terminal_view.instance_mut(id) else { return };
                     instance.input(bytes);
-                    workbench.terminal_view.focus.focus(window);
+                    workbench.terminal_view.focus.focus(window, cx);
                     workbench.sync_terminals_to_host();
                     cx.notify();
                 }))
