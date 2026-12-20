@@ -141,7 +141,10 @@ internal class GpuiView(private val host:GpuiActivity):SurfaceView(host),Surface
     }
     internal fun key(event:KeyEvent):Boolean {
         val names=mapOf(KeyEvent.KEYCODE_DEL to "backspace",KeyEvent.KEYCODE_FORWARD_DEL to "delete",KeyEvent.KEYCODE_ENTER to "enter",KeyEvent.KEYCODE_TAB to "tab",KeyEvent.KEYCODE_ESCAPE to "escape",KeyEvent.KEYCODE_DPAD_LEFT to "left",KeyEvent.KEYCODE_DPAD_RIGHT to "right",KeyEvent.KEYCODE_DPAD_UP to "up",KeyEvent.KEYCODE_DPAD_DOWN to "down",KeyEvent.KEYCODE_MOVE_HOME to "home",KeyEvent.KEYCODE_MOVE_END to "end")
-        val name=names[event.keyCode]
+        val fn=if(event.keyCode>=KeyEvent.KEYCODE_F1&&event.keyCode<=KeyEvent.KEYCODE_F12)"f"+(event.keyCode-KeyEvent.KEYCODE_F1+1) else null
+        val chord=event.isCtrlPressed||event.isAltPressed||event.isMetaPressed
+        val ch=if(chord)event.getUnicodeChar(0) else 0
+        val name=names[event.keyCode]?:fn?:(if(ch!=0)String(Character.toChars(ch)).lowercase() else null)
         if(name==null&&event.action==KeyEvent.ACTION_DOWN&&event.unicodeChar!=0&&!event.isCtrlPressed&&!event.isAltPressed&&!event.isMetaPressed){return edit(JSONObject().put("op","commit").put("text",String(Character.toChars(event.unicodeChar))).put("cursor",1))}
         if(name!=null){GpuiNative.key(event.action==KeyEvent.ACTION_DOWN,name,event.isShiftPressed,event.isCtrlPressed,event.isAltPressed,event.isMetaPressed);host.refreshInput();return true}
         return false
