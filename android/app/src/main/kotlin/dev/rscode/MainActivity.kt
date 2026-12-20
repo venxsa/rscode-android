@@ -75,9 +75,9 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
 
     private fun defaults() {
         val settings = File(filesDir, ".rscode/User/settings.json")
-        if (File(filesDir, ".rscode/defaults6").exists()) return
+        if (File(filesDir, ".rscode/defaults7").exists()) return
         File(filesDir, ".rscode").mkdirs()
-        File(filesDir, ".rscode/defaults6").writeText("1")
+        File(filesDir, ".rscode/defaults7").writeText("1")
         settings.parentFile?.mkdirs()
         settings.writeText(
             """{
@@ -101,6 +101,11 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
   "git.path": "${applicationInfo.nativeLibraryDir}/libgit_proxy.so",
   "git.enabled": true,
   "terminal.integrated.fontSize": 14,
+  "workbench.layoutControl.enabled": false,
+  "workbench.navigationControl.enabled": false,
+  "workbench.startupEditor": "newUntitledFile",
+  "workbench.tree.indent": 14,
+  "workbench.editor.tabActionLocation": "right",
   "editor.lineHeight": 26,
   "editor.glyphMargin": false,
   "editor.folding": false,

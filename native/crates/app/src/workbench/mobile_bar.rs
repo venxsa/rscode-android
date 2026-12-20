@@ -32,7 +32,8 @@ impl Workbench {
             .border_color(self.color("panel.border"));
         Some(bar.children(ITEMS.iter().map(|&(icon, label, command)| {
             let view_item = command.starts_with("workbench.view.");
-            let active = view_item && side_bar_open && self.compact_activity_view(command) == self.side_bar_view;
+            let panel_item = command.ends_with("toggleTerminal");
+            let active = (panel_item && self.is_part_visible(Part::Panel)) || view_item && side_bar_open && self.compact_activity_view(command) == self.side_bar_view;
             let foreground = if active { selected } else { idle };
             div()
                 .id(command)
@@ -43,10 +44,12 @@ impl Workbench {
                 .justify_center()
                 .gap(px(3.))
                 .text_color(foreground)
+                .relative()
+                .child(div().absolute().top_0().h(px(3.)).w(px(36.)).rounded_b(px(2.)).when(active, |bar| bar.bg(selected)))
                 .child(svg().external_path(self.codicon_svg(icon)).size(px(24.)).text_color(foreground))
                 .child(div().text_size(px(11.)).child(label))
                 .on_click(cx.listener(move |workbench, _, window, cx| {
-                    let command = if active { "workbench.action.closeSidebar" } else { command };
+                    let command = if active && view_item { "workbench.action.closeSidebar" } else { command };
                     drop(workbench.execute_command(command, Vec::new(), window, cx));
                 }))
         })))

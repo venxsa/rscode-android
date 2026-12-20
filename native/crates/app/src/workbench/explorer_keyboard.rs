@@ -9,7 +9,7 @@ use serde_json::json;
 use super::Workbench;
 use crate::commands::Outcome;
 
-const ROW_HEIGHT: Pixels = px(22.);
+const ROW_HEIGHT: Pixels = px(super::tree_view::TREE_ROW_HEIGHT);
 
 /// The list commands the Explorer takes while it has focus; the Search view's results take the same ids.
 pub(super) const EXPLORER_LIST_COMMANDS: [&str; 24] = [

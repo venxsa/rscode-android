@@ -1,6 +1,11 @@
 //! Extension tree views (mainThreadTreeViews.ts, treeView.ts `TreeView`, viewsExtensionPoint.ts): the views
 //! extensions contribute to the Explorer, their items fetched from `ExtHostTreeViews`, drawn as panes.
 
+#[cfg(target_os = "android")]
+pub const TREE_ROW_HEIGHT: f32 = 32.;
+#[cfg(not(target_os = "android"))]
+pub const TREE_ROW_HEIGHT: f32 = 22.;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::{LazyLock, Mutex};
 
@@ -765,7 +770,7 @@ impl Workbench {
             }))
             .group(row_id.clone())
             .relative()
-            .h(px(22.))
+            .h(px(TREE_ROW_HEIGHT))
             .mx(px(self.pane_row_inset()))
             .pl(px(11. + self.tree_indent() * depth as f32))
             .pr(px(12.))
@@ -815,7 +820,7 @@ impl Workbench {
             Some("file" | "folder") | None if item.dto["icon"].is_null() => {
                 let path = resource?;
                 let language = self.languages.language_of(&path, "").to_string();
-                self.file_icons.as_ref().and_then(|icons| icons.file_icon(&path, &language, self.theme.kind, 13., 22., foreground))
+                self.file_icons.as_ref().and_then(|icons| icons.file_icon(&path, &language, self.theme.kind, 13., TREE_ROW_HEIGHT, foreground))
             }
             Some(icon) => Some(self.icon(icon, 16., 16., foreground)),
             None => {

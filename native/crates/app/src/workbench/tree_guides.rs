@@ -10,7 +10,7 @@ use super::Workbench;
 use super::list_scroll::ListId;
 use crate::list_tree::{StickyRow, active_guide_parents, indent_guides, position_below_widget, sticky_rows};
 
-const ROW_HEIGHT: f32 = 22.;
+const ROW_HEIGHT: f32 = super::tree_view::TREE_ROW_HEIGHT;
 /// tree.css `.monaco-enable-motion .monaco-tl-indent > .indent-guide { transition: opacity 0.1s linear }`.
 const GUIDE_FADE: Duration = Duration::from_millis(100);
 /// tree.css `.monaco-tl-indent { left: 16px }`, from the row's `.monaco-tl-row`.

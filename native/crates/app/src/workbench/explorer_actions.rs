@@ -533,7 +533,7 @@ impl Workbench {
         let Some(tree) = self.folder.as_ref() else { return };
         let rows = tree.rows();
         let Some(index) = rows.iter().position(|row| tree.focused.as_ref() == Some(&row.path)) else { return };
-        let list = crate::list_tree::ListScroll { count: rows.len(), row_height: 22., viewport: f32::from(self.explorer.scroll.bounds().size.height), scroll_top: -f32::from(self.explorer.scroll.offset().y) };
+        let list = crate::list_tree::ListScroll { count: rows.len(), row_height: super::tree_view::TREE_ROW_HEIGHT, viewport: f32::from(self.explorer.scroll.bounds().size.height), scroll_top: -f32::from(self.explorer.scroll.offset().y) };
         if center {
             // explorerView.ts reveals in a tree `layoutBody` gave its height.
             if list.viewport == 0. {
