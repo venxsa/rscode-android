@@ -9,14 +9,16 @@ sleep 150
 adb exec-out screencap -p > smoke/screen.png
 adb shell run-as dev.rscode cat files/stderr.log > smoke/stderr.log
 adb logcat -d > smoke/logcat.log
-adb shell input keycombination KEYCODE_CTRL_LEFT KEYCODE_N
+adb shell input tap 380 464
+sleep 3
+adb shell input keyevent KEYCODE_ENTER
 sleep 3
 adb shell input text "hello%shelp%shel"
 sleep 4
 adb exec-out screencap -p > smoke/typed.png
 L=$(adb shell run-as dev.rscode sh -c 'echo $PWD' | tr -d '\r')
 NL=$(adb shell pm path dev.rscode | head -1 | sed 's/package://;s#/base.apk##')/lib/$(adb shell getprop ro.product.cpu.abi | tr -d '\r')
-echo "== proot"; adb shell run-as dev.rscode sh -c "cd files && PROOT_NO_SECCOMP=1 PROOT_LOADER=$NL/libproot_loader.so LD_LIBRARY_PATH=files/nodelibs:\$PWD/nodelibs $NL/libproot.so -0 -r rootfs /bin/sh -c 'echo PROOT_OK; uname -m; cat /etc/os-release | head -2'" 2>&1 | tail -8
+echo "== proot"; adb shell run-as dev.rscode sh -c "cd files && PROOT_NO_SECCOMP=1 PROOT_LOADER=$NL/libproot_loader.so LD_LIBRARY_PATH=/data/data/dev.rscode/files/nodelibs $NL/libproot.so -0 -r rootfs /bin/sh -c 'echo PROOT_OK; uname -m; cat /etc/os-release | head -2'" 2>&1 | tail -8
 pid=$(adb shell pidof dev.rscode)
 echo "== stderr"; tail -40 smoke/stderr.log | cut -c1-300
 echo "== logcat"; grep -E 'FATAL|AndroidRuntime|HoloolGPUI|rscode|DEBUG|panicked' smoke/logcat.log | tail -30 | cut -c1-300

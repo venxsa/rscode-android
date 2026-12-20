@@ -41,7 +41,7 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
         super.onCreate(savedInstanceState)
         val content = findViewById<android.view.View>(android.R.id.content)
         content.setOnApplyWindowInsetsListener { view, insets ->
-            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout() or android.view.WindowInsets.Type.ime())
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             android.view.WindowInsets.CONSUMED
         }
