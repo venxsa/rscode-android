@@ -17,7 +17,7 @@ sleep 150
 adb exec-out screencap -p > smoke/screen.png
 adb shell run-as dev.rscode cat files/stderr.log > smoke/stderr.log
 adb logcat -d > smoke/logcat.log
-adb shell input tap 320 1362
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 sleep 2
 adb shell input tap 90 2160
 sleep 6
