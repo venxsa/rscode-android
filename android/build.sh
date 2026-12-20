@@ -22,8 +22,8 @@ cp $manifest $manifest.orig
 trap 'mv "$root/native/$manifest.orig" "$root/native/$manifest"' EXIT
 sed -i '/^\[\[bin\]\]/,/^path/c\[lib]\nname = "rscode"\ncrate-type = ["cdylib"]\npath = "src/main.rs"' $manifest
 if ! cargo build --release -p app --lib --target $target 2>"$root/build.log"; then
-    grep -E 'ld.lld: error|undefined symbol|cannot find|unable to find|relocation' "$root/build.log" | cut -c1-240 | sort | uniq -c | sort -rn | head -60
-    sed -E 's/\x1b\[[0-9;]*m//g' "$root/build.log" | grep -E -A14 '^error' | head -80
+    grep -E 'ld.lld: error|undefined symbol|cannot find|unable to find|relocation' "$root/build.log" | cut -c1-240 | sort | uniq -c | sort -rn | head -60 || true
+    sed -E 's/\x1b\[[0-9;]*m//g' "$root/build.log" | grep -E -A14 '^error' | head -80 || true
     exit 1
 fi
 
