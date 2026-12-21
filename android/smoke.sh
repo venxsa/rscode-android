@@ -25,7 +25,10 @@ adb exec-out screencap -p > smoke/typed.png
 adb shell input tap 990 2160
 sleep 6
 adb exec-out screencap -p > smoke/search.png
-adb shell input tap 990 2160
+adb shell input tap 280 1050
+sleep 6
+adb exec-out screencap -p > smoke/dialog.png
+adb shell input keyevent KEYCODE_ESCAPE
 sleep 2
 adb shell input tap 810 2160
 sleep 15
@@ -56,3 +59,5 @@ base64 -w 180 smoke/search.png | sed 's/^/IM4 /'
 echo "IM4END"
 base64 -w 180 smoke/term2.png | sed 's/^/IM5 /'
 echo "IM5END"
+base64 -w 180 smoke/dialog.png | sed 's/^/IM6 /'
+echo "IM6END"
