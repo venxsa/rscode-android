@@ -61,7 +61,14 @@ impl Workbench {
         if let Some(configured) = configured.as_str().map(PathBuf::from).filter(|path| path.is_absolute() && path.exists()) {
             return configured;
         }
-        std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default()
+        let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
+        if cfg!(target_os = "android") {
+            let projects = home.join("projects");
+            if projects.is_dir() {
+                return projects;
+            }
+        }
+        home
     }
 
     /// `pickFileToSave`: the Save As dialog at `default`; a picked file goes into the recently opened list.

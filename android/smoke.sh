@@ -22,9 +22,11 @@ sleep 2
 adb shell input tap 90 2160
 sleep 6
 adb exec-out screencap -p > smoke/typed.png
-adb shell input tap 270 2160
+adb shell input tap 990 2160
 sleep 6
 adb exec-out screencap -p > smoke/search.png
+adb shell input tap 990 2160
+sleep 2
 adb shell input tap 810 2160
 sleep 15
 adb exec-out screencap -p > smoke/term.png

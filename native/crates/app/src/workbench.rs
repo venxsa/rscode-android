@@ -341,6 +341,7 @@ const ACTIVITY_ITEM_GROUP: &str = "activity-item";
 const TITLE_BAR_TOOLBARS: [&str; 3] = [COMMAND_CENTER, update_title_bar::TOOLBAR, TITLE_ACTIONS];
 
 pub struct Workbench {
+    pub(crate) mobile_menu_open: bool,
     pub theme: Theme,
     /// The contributed color themes the theme picker offers.
     pub color_themes: Vec<ColorThemeEntry>,
@@ -794,6 +795,7 @@ impl Render for Workbench {
             .capture_key_up(cx.listener(|workbench, event: &gpui::KeyUpEvent, _, cx| workbench.key_up(event, cx)))
             .on_key_down(cx.listener(Self::tab_key_down))
             .child(grid)
+            .children(self.mobile_menu_sheet(cx))
             // Linux, a frameless window: its edges resize it, under the overlays.
             .children(title_bar_style::resize_edges(window))
             .children(self.debug_toolbar(window, cx))
@@ -848,6 +850,7 @@ impl Workbench {
     pub fn new(theme: Theme, app_root: PathBuf, workspace: Option<Workspace>, languages: Languages, settings: Arc<Mutex<Settings>>, host: HostSync, cx: &mut Context<Self>) -> Self {
         let accessibility = accessibility::AccessibilityState::new(&app_root, cx);
         let mut workbench = Workbench {
+            mobile_menu_open: false,
             theme,
             color_themes: Vec::new(),
             extensions: Vec::new(),
