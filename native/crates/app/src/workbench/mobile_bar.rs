@@ -27,7 +27,7 @@ const TILES: [(&str, &str, &str); 10] = [
 ];
 
 impl Workbench {
-    pub(super) fn mobile_menu_sheet(&self, cx: &mut Context<Self>) -> Option<Div> {
+    pub(super) fn mobile_menu_sheet(&self, cx: &mut Context<Self>) -> Option<gpui::Stateful<Div>> {
         if !cfg!(target_os = "android") || !self.mobile_menu_open {
             return None;
         }
@@ -57,7 +57,7 @@ impl Workbench {
                     .justify_center()
                     .gap(px(6.))
                     .w(px(150.))
-                    .flex_grow()
+                    .flex_grow(1.)
                     .h(px(84.))
                     .rounded(px(10.))
                     .bg(tile_background)
