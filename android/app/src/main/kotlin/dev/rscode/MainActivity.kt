@@ -8,6 +8,7 @@ import android.os.Environment
 import android.provider.Settings
 import android.system.Os
 import java.io.File
+import org.json.JSONObject
 import java.io.FileOutputStream
 import java.util.zip.ZipInputStream
 
@@ -76,12 +77,11 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
     }
 
     private fun defaults() {
+        val marker = File(filesDir, ".rscode/defaults8")
+        if (marker.exists()) return
         val settings = File(filesDir, ".rscode/User/settings.json")
-        if (File(filesDir, ".rscode/defaults7").exists()) return
-        File(filesDir, ".rscode").mkdirs()
-        File(filesDir, ".rscode/defaults7").writeText("1")
         settings.parentFile?.mkdirs()
-        settings.writeText(
+        val wanted = JSONObject(
             """{
   "workbench.tips.enabled": false,
   "editor.minimap.enabled": false,
@@ -114,13 +114,37 @@ class MainActivity : org.holool.gpui.GpuiActivity() {
   "editor.lineDecorationsWidth": 4,
   "editor.cursorWidth": 3,
   "editor.padding.top": 8,
-  "editor.smoothScrolling": true,
+  "editor.smoothScrolling": false,
+  "workbench.list.smoothScrolling": false,
+  "terminal.integrated.smoothScrolling": false,
+  "workbench.reduceMotion": "on",
+  "editor.bracketPairColorization.enabled": false,
+  "editor.guides.indentation": false,
+  "editor.guides.bracketPairs": false,
+  "editor.occurrencesHighlight": "off",
+  "editor.selectionHighlight": false,
+  "editor.hover.delay": 600,
+  "editor.codeLens": false,
+  "editor.colorDecorators": false,
+  "editor.inlayHints.enabled": "off",
+  "editor.stickyScroll.enabled": false,
+  "files.watcherExclude": {"**/node_modules/**": true, "**/.git/objects/**": true, "**/.git/subtree-cache/**": true},
+  "search.followSymlinks": false,
+  "telemetry.telemetryLevel": "off",
+  "update.mode": "none",
+  "extensions.autoCheckUpdates": false,
+  "workbench.enableExperiments": false,
   "editor.renderWhitespace": "none",
   "editor.tabSize": 2,
   "editor.scrollBeyondLastLine": false,
   "workbench.editor.showTabs": "multiple"
 }"""
         )
+        val forced = listOf("editor.smoothScrolling")
+        val current = runCatching { JSONObject(settings.readText()) }.getOrNull() ?: if (settings.exists()) return else JSONObject()
+        wanted.keys().asSequence().toList().forEach { key -> if (!current.has(key) || key in forced) current.put(key, wanted.get(key)) }
+        settings.writeText(current.toString(2))
+        marker.writeText("1")
     }
 
     private fun unpack(asset: String, root: File) {
